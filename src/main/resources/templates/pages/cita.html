@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <title>Agendar Cita</title>
+    <style>
+        .form-label { font-weight: 600; color: #374151; margin-bottom: 0.5rem; display: block; }
+        .form-select, .form-input {
+            width: 100%; padding: 0.75rem 1rem; border-radius: 0.5rem;
+            border: 1px solid #d1d5db; background: #f9fafb; font-size: 1rem;
+            margin-top: 0.25rem; margin-bottom: 0.5rem; transition: border-color 0.2s;
+        }
+        .form-select:focus, .form-input:focus {
+            border-color: #6366f1; outline: none; background: #fff;
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-error { color: #dc2626; font-size: 0.95rem; margin-top: 0.25rem; }
+        .form-container {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e0e7ff 100%);
+            box-shadow: 0 8px 32px rgba(31, 41, 55, 0.15);
+            border-radius: 1.25rem; padding: 2.5rem 2rem;
+        }
+        .form-title { font-size: 2.5rem; font-weight: 800; color: #312e81; margin-bottom: 0.5rem; }
+        .form-subtitle { color: #6366f1; font-size: 1.2rem; margin-bottom: 2rem; }
+        .form-btn {
+            background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%); color: #fff; font-weight: 700;
+            padding: 0.75rem 2.5rem; border-radius: 0.75rem; font-size: 1.1rem;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.15); transition: background 0.2s, transform 0.2s;
+        }
+        .form-btn:hover { background: linear-gradient(90deg, #4f46e5 0%, #6366f1 100%); transform: translateY(-2px) scale(1.03); }
+        .flash-message { animation: fadeInDown 0.7s; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px);} to { opacity: 1; transform: translateY(0);} }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 via-blue-50 to-white min-h-screen font-sans">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Mensajes flash -->
+<div th:if="${mensajeTipo}"
+     th:classappend="${mensajeTipo == 'success' ? 'bg-green-600' : 'bg-red-600'}"
+     class="flash-message fixed top-4 right-4 z-50 p-4 rounded-lg text-white font-bold shadow-lg">
+    <p th:text="${mensajeCuerpo}"></p>
+</div>
+
+<!-- Cabecera -->
+<div class="bg-gradient-to-r from-blue-700 to-indigo-600 py-12 mb-10 shadow-lg rounded-b-3xl">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="form-title animate__animated animate__fadeInDown">
+            <i class="fas fa-calendar-alt mr-4 opacity-75"></i>
+            <span th:text="${cita.idCita != null ? 'Editar Cita' : 'Agendar Nueva Cita'}"></span>
+        </h1>
+        <p class="form-subtitle animate__animated animate__fadeInUp">Completa los detalles para reservar tu próximo servicio.</p>
+    </div>
+</div>
+
+<!-- Formulario -->
+<div class="container mx-auto form-container mb-10 max-w-2xl fade-in">
+    <form th:action="@{${cita.idCita != null ? '/editarCita/' + cita.idCita : '/agendar'}}"
+          method="post" th:object="${cita}" class="space-y-6">
+        <input type="hidden" th:field="*{idCita}" />
+
+        <!-- Cliente -->
+        <div class="form-group">
+            <label class="form-label">Cliente:</label>
+            <input type="text" th:value="${clienteNombre}" class="form-input" readonly />
+            <input type="hidden" th:field="*{cliente.id}" />
+        </div>
+
+        <!-- Negocio -->
+        <div class="form-group">
+            <label for="negocio" class="form-label">Negocio:</label>
+            <select id="negocio" th:field="*{negocio.idNegocio}" class="form-select" onchange="cargarProfesionalesYServicios()">
+                <option value="">-- Selecciona un negocio --</option>
+                <option th:each="neg : ${negocios}"
+                        th:value="${neg.idNegocio}"
+                        th:text="${neg.nombreNegocio}"
+                        th:selected="${cita.negocio != null and cita.negocio.idNegocio == neg.idNegocio}"></option>
+            </select>
+        </div>
+
+        <!-- Servicio -->
+        <div class="form-group">
+            <label for="servicio" class="form-label">Servicio:</label>
+            <select id="servicio" th:field="*{servicio.idServicio}" class="form-select" onchange="actualizarDuracionServicio()">
+                <option value="">-- Selecciona un servicio --</option>
+            </select>
+        </div>
+
+        <!-- Duración -->
+        <div class="form-group">
+            <label for="duracionServicioHoras" class="form-label">Duración:</label>
+            <input type="number" id="duracionServicioHoras" th:field="*{duracionServicioHoras}" min="1" class="form-input" readonly />
+        </div>
+
+        <!-- Profesional -->
+        <div class="form-group">
+            <label for="profesional" class="form-label">Profesional:</label>
+            <select id="profesional" th:field="*{profesional.idProfesional}" class="form-select">
+                <option value="">-- Selecciona un profesional --</option>
+            </select>
+        </div>
+
+        <!-- Fecha y hora -->
+        <div class="form-group">
+            <label for="fechaHoraInicio" class="form-label">Fecha y hora de inicio:</label>
+            <input type="datetime-local" id="fechaHoraInicio" th:field="*{fechaHoraInicio}" class="form-input" />
+        </div>
+
+        <div class="form-group">
+            <label for="fechaHoraFin" class="form-label">Fecha y hora de fin:</label>
+            <input type="datetime-local" id="fechaHoraFin" th:field="*{fechaHoraFin}" class="form-input" />
+        </div>
+        <div class="text-center mt-8">
+            <button type="submit" class="form-btn"
+                    th:text="${cita.idCita != null ? 'Actualizar Cita' : 'Agendar Cita'}"></button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function actualizarDuracionServicio() {
+        var selectServicio = document.getElementById('servicio');
+        var inputDuracion = document.getElementById('duracionServicioHoras');
+        if (selectServicio.selectedIndex > 0) {
+            var selectedOption = selectServicio.options[selectServicio.selectedIndex];
+            inputDuracion.value = selectedOption.getAttribute('data-duracion') || '';
+        } else {
+            inputDuracion.value = '';
+        }
+    }
+
+    function cargarProfesionalesYServicios() {
+        var negocioId = document.getElementById('negocio').value;
+        var profesionalSelect = document.getElementById('profesional');
+        var servicioSelect = document.getElementById('servicio');
+
+        const profesionalGuardadoId = '[[${cita.profesional != null ? cita.profesional.idProfesional : ''}]]';
+        const servicioGuardadoId = '[[${cita.servicio != null ? cita.servicio.idServicio : ''}]]';
+
+        profesionalSelect.innerHTML = '<option value="">-- Selecciona un profesional --</option>';
+        servicioSelect.innerHTML = '<option value="">-- Selecciona un servicio --</option>';
+        document.getElementById('duracionServicioHoras').value = '';
+
+        if (negocioId) {
+            fetch('/api/profesionales/porNegocio/' + negocioId)
+                .then(r => r.json())
+                .then(data => {
+                    data.forEach(prof => {
+                        let option = document.createElement('option');
+                        option.value = prof.idProfesional;
+                        option.textContent = prof.nombreCompleto;
+                        profesionalSelect.appendChild(option);
+                    });
+                    if (profesionalGuardadoId) profesionalSelect.value = profesionalGuardadoId;
+                });
+
+            fetch('/api/servicios/porNegocio/' + negocioId)
+                .then(r => r.json())
+                .then(data => {
+                    data.forEach(servicio => {
+                        let option = document.createElement('option');
+                        option.value = servicio.idServicio;
+                        option.textContent = servicio.nombre;
+                        option.setAttribute('data-duracion', servicio.duracionHoras);
+                        servicioSelect.appendChild(option);
+                    });
+                    if (servicioGuardadoId) {
+                        servicioSelect.value = servicioGuardadoId;
+                        actualizarDuracionServicio();
+                    }
+                });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const initialNegocioId = document.getElementById('negocio').value;
+        if (initialNegocioId) cargarProfesionalesYServicios();
+
+        if (typeof AOS !== 'undefined') AOS.init();
+
+        setTimeout(() => {
+            document.querySelectorAll('.flash-message').forEach(m => m.remove());
+        }, 5000);
+    });
+</script>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

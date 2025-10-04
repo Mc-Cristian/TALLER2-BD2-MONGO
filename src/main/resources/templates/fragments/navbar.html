@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Nav</title>
+</head>
+<body>
+<nav th:fragment="navbar" class="bg-white p-4 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <!-- Logo -->
+        <a href="/" class="flex items-center space-x-2 text-gray-800 text-2xl font-bold tracking-wide">
+            <span>ReservaFácil</span>
+        </a>
+
+        <!-- Botón menú móvil -->
+        <div class="md:hidden">
+            <button id="mobile-menu-button" class="text-gray-600 hover:text-gray-900 focus:outline-none focus:text-gray-900">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menú escritorio -->
+        <div class="hidden md:flex space-x-6 items-center">
+            <!-- Dropdown Soluciones -->
+            <div class="relative group" id="soluciones-dropdown-container">
+                <button class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium flex items-center group-hover:text-gray-900 transition-colors duration-200" id="soluciones-button">
+                    Soluciones
+                    <svg class="ml-1 h-5 w-5 transition-transform duration-200 transform group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+                <div id="soluciones-dropdown-content" class="absolute hidden group-hover:block left-1/2 -translate-x-1/2 mt-3 w-max bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-10 p-6">
+                    <!-- Enlaces de soluciones -->
+                </div>
+            </div>
+
+            <!-- Dropdown Características -->
+            <div class="relative group" id="caracteristicas-dropdown-container">
+                <button class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium flex items-center group-hover:text-gray-900 transition-colors duration-200" id="caracteristicas-button">
+                    Características
+                    <svg class="ml-1 h-5 w-5 transition-transform duration-200 transform group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+                <div id="caracteristicas-dropdown-content" class="absolute hidden group-hover:block left-1/2 -translate-x-1/2 mt-3 w-max bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 z-10 p-6">
+                    <!-- Enlaces de características -->
+                </div>
+            </div>
+
+            <a th:href="@{/precios}" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">Precios</a>
+            <a th:href="@{/contacto}" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">Contacto</a>
+
+            <!-- Autenticación -->
+            <div sec:authorize="isAuthenticated()" class="flex items-center space-x-2">
+                <svg class="h-6 w-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 2a4 4 0 100 8 4 4 0 000-8zm-6 14a6 6 0 1112 0H4z" clip-rule="evenodd"/>
+                </svg>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors duration-200 shadow-md">
+                        Cerrar Sesión
+                    </button>
+                </form>
+            </div>
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200">Iniciar Sesión</a>
+                <a th:href="@{/registroNegocio}" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors duration-200 shadow-md">Comenzar</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <div id="mobile-menu" class="hidden md:hidden mt-4 px-2 space-y-2">
+        <div sec:authorize="isAuthenticated()">
+            <div class="flex items-center space-x-2 mb-2">
+                <svg class="h-6 w-6 text-gray-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 2a4 4 0 100 8 4 4 0 000-8zm-6 14a6 6 0 1112 0H4z" clip-rule="evenodd"/>
+                </svg>
+                <form th:action="@{/logout}" method="post" class="w-full">
+                    <button type="submit" class="w-full bg-red-600 text-white text-center px-3 py-2 rounded-md text-base font-medium hover:bg-red-700 transition-colors duration-200">
+                        Cerrar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div sec:authorize="isAnonymous()">
+            <a href="/login" class="block text-gray-700 hover:bg-gray-100 px-3 py-2 rounded-md text-base font-medium">Iniciar Sesión</a>
+            <a href="/registroNegocio" class="block bg-indigo-600 text-white text-center px-3 py-2 rounded-md text-base font-medium hover:bg-indigo-700">Comenzar</a>
+        </div>
+    </div>
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        function setupDropdown(buttonId, contentId, containerId) {
+            const button = document.getElementById(buttonId);
+            const content = document.getElementById(contentId);
+            const container = containerId ? document.getElementById(containerId) : null;
+            let openedByClick = false;
+
+            if (container) {
+                container.addEventListener('mouseenter', () => {
+                    if (window.innerWidth >= 768) content.classList.remove('hidden');
+                });
+                container.addEventListener('mouseleave', () => {
+                    if (window.innerWidth >= 768 && !openedByClick) content.classList.add('hidden');
+                });
+            }
+
+            if (button && content) {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    content.classList.toggle('hidden');
+                    openedByClick = !openedByClick;
+                    const arrowIcon = button.querySelector('svg');
+                    if (arrowIcon) arrowIcon.classList.toggle('rotate-180');
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (content && !content.classList.contains('hidden') && (!content.contains(e.target) && (!button || !button.contains(e.target)))) {
+                    content.classList.add('hidden');
+                    openedByClick = false;
+                    if (button) {
+                        const arrowIcon = button.querySelector('svg');
+                        if (arrowIcon) arrowIcon.classList.remove('rotate-180');
+                    }
+                }
+            });
+        }
+
+        setupDropdown('soluciones-button', 'soluciones-dropdown-content', 'soluciones-dropdown-container');
+        setupDropdown('caracteristicas-button', 'caracteristicas-dropdown-content', 'caracteristicas-dropdown-container');
+
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuButton && mobileMenu) {
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+    });
+</script>
+</body>
+</html>

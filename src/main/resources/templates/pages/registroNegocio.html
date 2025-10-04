@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <title>Registro - AgendaPro Connect</title>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(to right, #f0f4ff, #ffffff); }
+        .pricing-button.selected-plan { background-color: #6366F1; color: white !important; border: 2px solid #4338CA; transform: translateY(-2px); }
+        .pricing-card.recommended .pricing-button.selected-plan { background-color: white !important; color: #4338CA !important; border: 2px solid #4338CA; }
+        .validation-message { font-size: 0.75rem; font-style: italic; margin-top: 0.25rem; }
+        .text-green-600 { color: #22c55e; }
+        .text-yellow-600 { color: #eab308; }
+        .text-red-600 { color: #dc2626; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="antialiased">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="min-h-screen flex flex-col lg:flex-row items-start justify-center p-4 sm:p-8 max-w-6xl mx-auto gap-10 lg:gap-16">
+
+    <!-- FORMULARIO DE REGISTRO -->
+    <div id="formulario-gratis" class="form-container rounded-2xl p-6 sm:p-10 lg:p-12 bg-white shadow-lg animate__animated animate__fadeInDown" data-aos="fade-right" data-aos-duration="1000">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 leading-tight text-center">Regístrate y elige tu plan</h1>
+        <p class="text-gray-700 text-lg mb-8 max-w-md mx-auto text-center">Disfruta de 14 días de prueba gratuita. La facturación comenzará automáticamente después.</p>
+
+        <!-- Mensajes -->
+        <div id="plan-selected-message" class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded relative mb-6 text-sm hidden" role="alert">
+            <span class="font-bold">¡Excelente elección!</span> Estás a punto de comenzar con el Plan <span id="selected-plan-name" class="font-semibold capitalize"></span>.
+        </div>
+
+        <div th:if="${mensajeTipo == 'error'}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6 text-sm" role="alert">
+            <strong class="font-bold">¡Error!</strong>
+            <span class="block sm:inline" th:text="${mensajeCuerpo}"></span>
+        </div>
+        <div th:if="${mensajeTipo == 'success'}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-6 text-sm" role="alert">
+            <strong class="font-bold">¡Éxito!</strong>
+            <span class="block sm:inline" th:text="${mensajeCuerpo}"></span>
+        </div>
+
+        <!-- FORM -->
+        <form id="registerForm" th:action="@{/guardarNegocio}" th:object="${negocioDto}" method="post" class="space-y-5">
+
+            <input type="hidden" th:field="*{idNegocio}">
+            <input type="hidden" id="negocioPlan" th:field="*{plan}">
+
+            <div th:if="${#fields.hasErrors('plan')}" th:errors="*{plan}" class="text-red-500 text-xs italic mt-1"></div>
+
+            <!-- Nombre -->
+            <div>
+                <label for="nombreCompleto" class="block text-gray-700 text-sm font-semibold mb-2">Nombre Completo *</label>
+                <input type="text" id="nombreCompleto" th:field="*{nombreCompleto}" placeholder="Ej: Juan Pérez" class="w-full py-2 px-4 rounded-lg border">
+                <p th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}" class="text-red-500 text-xs italic mt-1"></p>
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label for="email" class="block text-gray-700 text-sm font-semibold mb-2">Email Profesional *</label>
+                <input type="email" id="email" th:field="*{email}" placeholder="ejemplo@tunegocio.com" class="w-full py-2 px-4 rounded-lg border">
+                <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-500 text-xs italic mt-1"></p>
+            </div>
+
+            <!-- Rol -->
+            <div>
+                <label for="rol" class="block text-gray-700 text-sm font-semibold mb-2">Rol *</label>
+                <select id="rol" th:field="*{rolId}" class="w-full py-2 px-3 rounded-lg border">
+                    <option value="" disabled selected>Seleccione un rol</option>
+                    <option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.nombre}"></option>
+                </select>
+                <p th:if="${#fields.hasErrors('rolId')}" th:errors="*{rolId}" class="text-red-500 text-xs italic mt-1"></p>
+            </div>
+
+            <!-- RUC -->
+            <div>
+                <label for="ruc" class="block text-gray-700 text-sm font-semibold mb-2">RUC *</label>
+                <input type="text" id="ruc" th:field="*{ruc}" placeholder="Ej: 1792134567001" class="w-full py-2 px-4 rounded-lg border">
+                <p id="rucValidationMessageFrontend" class="validation-message"></p>
+                <p th:if="${#fields.hasErrors('ruc')}" th:errors="*{ruc}" class="text-red-500 text-xs italic mt-1"></p>
+            </div>
+
+            <!-- Teléfono -->
+            <div>
+                <label for="telefono">Teléfono (Opcional)</label>
+                <input type="text" id="telefono" th:field="*{telefono}" placeholder="Ej: +593 99 123 4567" class="w-full py-2 px-4 rounded-lg border">
+            </div>
+
+            <!-- Dirección -->
+            <div>
+                <label for="direccion">Dirección (Opcional)</label>
+                <input type="text" id="direccion" th:field="*{direccion}" placeholder="Ej: Av. Principal 123, Ciudad" class="w-full py-2 px-4 rounded-lg border">
+            </div>
+
+            <!-- Términos -->
+            <div class="flex items-center mt-6">
+                <input type="checkbox" id="termsAndPrivacy" name="termsAndPrivacy" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                <label for="termsAndPrivacy" class="ml-2 block text-sm text-gray-900">
+                    Acepto los <a href="#" class="text-indigo-600 font-semibold" target="_blank">Términos y Condiciones</a> y la <a href="#" class="text-indigo-600 font-semibold" target="_blank">Política de Privacidad</a> *
+                </label>
+            </div>
+
+            <!-- Sección de pagos -->
+            <div id="payment-section" class="hidden mt-4 p-4 border rounded-lg bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-700 mb-2">Datos de Pago</h3>
+                <p class="text-sm text-gray-600 mb-3">El pago será requerido después del período de prueba si eliges un plan Pro o Empresarial.</p>
+                <input type="text" name="cardNumber" placeholder="Número de tarjeta" class="w-full py-2 px-4 rounded-lg border mb-2">
+                <div class="flex gap-2">
+                    <input type="text" name="expiry" placeholder="MM/AA" class="w-1/2 py-2 px-4 rounded-lg border">
+                    <input type="text" name="cvc" placeholder="CVC" class="w-1/2 py-2 px-4 rounded-lg border">
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="mt-6">
+                <button type="submit" class="submit-button w-full py-3 px-6 rounded-full bg-gray-300 hover:bg-gray-400 text-black font-bold">
+                    Seleccionar Plan y Empezar Prueba
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- SECCIÓN DE PLANES -->
+    <div class="flex flex-col justify-center space-y-8 lg:mt-10" data-aos="fade-left" data-aos-duration="1000">
+        <h2 class="text-3xl font-extrabold text-gray-900 text-center lg:text-left mb-4 animate__animated animate__fadeInRight">Elige tu Plan AgendaPro Connect</h2>
+        <p class="text-gray-700 text-lg mb-8 max-w-md mx-auto text-center lg:text-left">Todos los planes incluyen 14 días de prueba gratuita.</p>
+        <div class="space-y-6">
+            <div class="pricing-card bg-white rounded-2xl shadow-xl p-7 border border-gray-200 animate__animated animate__fadeInUp">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">Básico</h3>
+                <p class="text-4xl font-bold text-gray-900 mb-3">$39.99<span class="text-base font-normal text-gray-600">/mes</span></p>
+                <a href="#formulario-gratis" data-plan="basico" class="pricing-button block w-full text-center py-3 rounded-xl bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition shadow-md">Seleccionar Básico</a>
+            </div>
+            <div class="pricing-card recommended bg-indigo-700 rounded-2xl shadow-2xl p-7 border-2 border-indigo-800 animate__animated animate__fadeInUp">
+                <h3 class="text-xl font-semibold text-white mb-3 flex items-center">Pro
+                    <span class="ml-3 px-3 py-1 bg-white text-indigo-700 rounded-full text-xs font-bold shadow-sm">RECOMENDADO</span>
+                </h3>
+                <p class="text-4xl font-bold text-white mb-3">$79.99<span class="text-base font-normal text-indigo-200">/mes</span></p>
+                <a href="#formulario-gratis" data-plan="pro" class="pricing-button block w-full text-center py-3 rounded-xl bg-white text-indigo-700 font-semibold hover:bg-indigo-50 transition shadow-lg">Seleccionar Pro</a>
+            </div>
+            <div class="pricing-card bg-white rounded-xl shadow-xl p-6 border border-gray-100 animate__animated animate__fadeInUp">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-2">Empresarial</h3>
+                <p class="text-3xl font-bold text-gray-900 mb-2">A consultar</p>
+                <a href="#formulario-gratis" data-plan="empresarial" class="pricing-button block w-full text-center py-2 rounded-md bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition">Contactar y Seleccionar</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({ once: true, duration: 800, easing: 'ease-out-cubic' });
+
+    const negocioPlanInput = document.getElementById('negocioPlan');
+    const pricingButtons = document.querySelectorAll('.pricing-button');
+    const submitButton = document.querySelector('.submit-button');
+    const planMessageDiv = document.getElementById('plan-selected-message');
+    const selectedPlanNameSpan = document.getElementById('selected-plan-name');
+    const paymentSection = document.getElementById('payment-section');
+    const rucInput = document.getElementById('ruc');
+    const rucMessage = document.getElementById('rucValidationMessageFrontend');
+
+    function validateRUC(ruc) {
+        const rucPattern = /^[0-9]{13}$/;
+        if (ruc === '') return { valid: false, message: '' };
+        if (!rucPattern.test(ruc)) return { valid: false, message: 'RUC debe tener 13 dígitos numéricos.' };
+        return { valid: true, message: 'RUC válido ✅' };
+    }
+
+    rucInput.addEventListener('input', () => {
+        const result = validateRUC(rucInput.value);
+        rucMessage.textContent = result.message;
+        rucMessage.className = 'validation-message ' + (result.valid ? 'text-green-600' : 'text-red-600');
+    });
+
+    pricingButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const plan = this.dataset.plan;
+            negocioPlanInput.value = plan;
+            selectedPlanNameSpan.textContent = plan.charAt(0).toUpperCase() + plan.slice(1);
+            planMessageDiv.classList.remove('hidden');
+
+            // Mostrar sección de pagos solo para Pro o Empresarial
+            if(plan === 'pro' || plan === 'empresarial') paymentSection.classList.remove('hidden');
+            else paymentSection.classList.add('hidden');
+
+            // Cambiar botón submit
+            submitButton.textContent = 'Seleccionar Plan ' + selectedPlanNameSpan.textContent + ' y Empezar Prueba';
+            submitButton.classList.remove('bg-gray-300', 'text-black', 'hover:bg-gray-400');
+            submitButton.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'text-white');
+
+            pricingButtons.forEach(btn => btn.classList.remove('selected-plan'));
+            this.classList.add('selected-plan');
+
+            document.getElementById('formulario-gratis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+</script>
+</body>
+</html>

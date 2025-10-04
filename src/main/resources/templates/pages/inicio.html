@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - AgendaPro Connect</title>
+    <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex flex-col font-sora">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="flex flex-1 items-center justify-center py-16">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-10 border border-gray-100 animate__animated animate__fadeInUp">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Iniciar Sesión</h1>
+
+        <!-- Mensaje de registro exitoso -->
+        <div th:if="${mensajeTipo == 'success'}" class="animate__animated animate__fadeInDown mb-4 p-3 text-center text-green-800 bg-green-100 border border-green-200 rounded-xl shadow-md">
+            <p th:text="${mensajeCuerpo}">Cliente registrado exitosamente!</p>
+        </div>
+
+        <!-- Mensaje de sesión cerrada -->
+        <div th:if="${param.logout}" class="animate__animated animate__fadeInDown mb-4 p-3 text-center text-green-800 bg-green-100 border border-green-200 rounded-xl shadow-md">
+            <p>¡Has cerrado sesión exitosamente!</p>
+        </div>
+
+        <!-- Mensaje de error de credenciales -->
+        <div th:if="${param.error}" class="animate__animated animate__shakeX mb-4 p-3 text-center text-red-800 bg-red-100 border border-red-200 rounded-xl shadow-md">
+            <p>Credenciales no válidas. Intenta nuevamente.</p>
+        </div>
+
+        <form th:action="@{/login}" method="post" class="space-y-5">
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Usuario</label>
+                <input type="text" id="username" name="username" placeholder="Ingresa tu usuario" required
+                       class="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-400 focus:outline-none transition duration-200">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" required
+                       class="w-full p-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-400 focus:outline-none transition duration-200">
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg">
+                Iniciar sesión
+            </button>
+        </form>
+        <div class="mt-6 text-center text-gray-600">
+            <span>¿No tienes cuenta?
+                <a th:href="@{/registroCliente}" class="font-semibold text-blue-600 hover:text-blue-500 underline">Regístrate aquí</a>
+            </span>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
